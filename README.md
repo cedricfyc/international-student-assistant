@@ -1,17 +1,8 @@
-# NLP Tasks 2026
-Repository for the NLP tasks 2026 part of the Master of Artificial Intelligence at CAIRO THWS
-
-# Assignment Selection
-
-The assignments RAG with citations and tool-using agent with a budget were chosen from the [catalogue](https://i-yam.github.io/nlp_milestones/) offered by the [Prof. Dr. Ivan Yamshchikov](https://github.com/i-yam) teaching Natural Language Processing (NLP).
-
----
-
-## Retrieval-Augmented Generation with Citations
+# International Student Assistant
 
 The project undertaken under the topic of RAG with citations is a student assistant bot specialising in matters relevant to international students in Germany. It achieved a success rate of 88 % on a test sample of 100 questions of different domains.
 
-### Project Description
+## Project Description
 
 The idea behind this student assistant bot arose due to the difficulties in keeping up to date with the hellscape of German bureacracy. It is not a certified legal advisor, just an assistant providing with facts backed by citations. It aims to refuse user queries that it cannot answer based on its sources.
 
@@ -32,7 +23,7 @@ The following features can be found within the project:
 
 ---
 
-### Resources Used
+## Resources Used
 
 The concepts and model stack used for the project are:
 - **Embedding Model**: Qwen/Qwen3-Embedding-0.6B
@@ -47,7 +38,7 @@ The concepts and model stack used for the project are:
 ---
 
 
-###  Further Improvements
+##  Further Improvements
 
 - Enhanced scraping strategy for more documents (web-scraping was avoided due to the grey area)
 - Try larger embedding/reranker models:
@@ -71,12 +62,6 @@ The concepts and model stack used for the project are:
 ---
 ---
 
-## Tool-using agent with a budget
-
-Tool-using agent with a budget can be broken down as follows:
-- Point 1
-- Point 2
-- Point 3
 
 ## Team Composition
 
