@@ -21,6 +21,44 @@ The following features can be found within the project:
 - Hard-coded citation system based on the fetched context
 - Test on 100 different questions of relevant domains (e.g. starting studies in Germany, rent and moving in/out) and nature (e.g. long context, simple factual, non-answerable, etc.)
 
+
+ 
+## Hard Citations
+ 
+Every factual statement in an answer has to point to a source that was actually retrieved. The citations are not just requested in the prompt: they are **checked and enforced by code** after generation, so a claim cannot reach the user without a valid source behind it.
+ 
+### Why "hard"?
+ 
+Asking a model to cite in the prompt alone gives *soft* citations: the output is trusted as it is. A small model like Qwen3.5-4B regularly breaks such instructions:
+ 
+| Typical failure | Example |
+|---|---|
+| A claim with no citation | *"Tenants can always object."* |
+| A citation to a source that was never retrieved | *"... in writing [7]."* when only 6 sources exist |
+| Inconsistent citation formats | `[CONTEXT 2]`, `(Source 2)`, `[2, 3]`, `[2-3]` |
+ 
+Hard citations therefore separate the two roles: **the model is responsible for citing, the code decides whether the citations count.**
+ 
+### How it works
+ 
+1. **Number the sources**: the retrieved and re-ranked chunks (top 6) are given to the model as `[1] Source: <document> (p. x)` with their section and text. Each number is tied to the chunk's row in the database, so a citation always leads to a real document, page and URL that the model could not have invented.
+2. **Generate with citation rules**: the system prompt requires every factual sentence to end with its source number, e.g. *"... in writing [2]."*, to cite only numbers that exist, and to leave out what it cannot cite.
+3. **Check the answer**: citation formats are unified to `[n]`, numbers that do not belong to a retrieved chunk are removed, and every factual sentence without a citation is detected. Headings, very short fragments and statements about missing information (*"the sources do not mention X"*) need no citation, so partial answers still work.
+4. **Retry once**: if the check fails, the model gets a correction message naming the invalid numbers and the uncited sentences, and rewrites its answer, which is then checked again.
+5. **Enforce**: claims that are still uncited are removed; if nothing validly cited is left, the answer becomes *"I don't have enough information to answer that."*
+6. **Renumber and attach**: the cited sources are renumbered `[1]..[m]` in order of use and returned with the answer, each with document, section, pages, URL and a short excerpt. In the chat UI every `[n]` links to its source.
+### Example
+ 
+| | |
+|---|---|
+| **Model's first answer** | *Eigenbedarf requires a legitimate interest [CONTEXT 2]. Tenants can always object. Notice must be written [7].* |
+| **Check** | `[CONTEXT 2]` → `[2]`; `[7]` does not exist; *"Tenants can always object."* has no citation → **retry** |
+| **Rewrite** | The model fixes the notice citation to `[4]` but keeps the uncited claim |
+| **Enforce + renumber** | The uncited claim is removed; sources 2 and 4 become `[1]` and `[2]` |
+| **Shown to the user** | *Eigenbedarf requires a legitimate interest [1]. Notice must be written [2].* + list of the two sources |
+ 
+➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [HARD_CITATIONS.md](./HARD_CITATIONS.md)
+ 
 ---
 
 ## Resources Used
