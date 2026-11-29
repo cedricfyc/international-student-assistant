@@ -89,7 +89,7 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 | **Enforce + Reranking** | The uncited claim is removed; sources 2 and 4 become `[1]` and `[2]` |
 | **Shown to the user** | *Eigenbedarf requires a legitimate interest [1]. Notice must be written [2].* + list of the two sources |
  
-➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [Hard_Citations.md](./Hard_Citations.md)
+➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [Hard_Citations.md](./rag/Hard_Citations.md)
  
 ---
 
@@ -98,7 +98,7 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 Retrieval combines BM25, dense search and SPLADE (learned weighted words with expansion), 20 candidates each.
 Reciprocal Rank Fusion (RRF) merges the three rankings; Qwen3-Reranker-0.6B re-scores the best 20 and keeps the top k (3–5).
 The answer is served through `POST /ask` (question + `top_k`) and a chat UI with clickable citations, refusals and history.
-Details: [SPLADE, Re-ranking, API and UI](SPLADE_RERANKER_API.md)
+Details: [SPLADE, Re-ranking, API and UI](./rag/SPLADE_RERANKER_API.md)
 
 ---
 
