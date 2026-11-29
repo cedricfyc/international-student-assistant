@@ -16,7 +16,7 @@ Writes:
 
 The scores printed are cross-validated (each question is scored by a model that did
 not see it). Note: calibrate on one question set and report final results on another
-(e.g. Cedric's 150 evaluation questions), otherwise the numbers are too optimistic.
+(e.g. calibrate on dataset_100.json, report on test_60.json), otherwise the numbers are too optimistic.
 """
 
 import argparse
