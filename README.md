@@ -57,7 +57,7 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 | **Enforce + renumber** | The uncited claim is removed; sources 2 and 4 become `[1]` and `[2]` |
 | **Shown to the user** | *Eigenbedarf requires a legitimate interest [1]. Notice must be written [2].* + list of the two sources |
  
-➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [HARD_CITATIONS.md](./HARD_CITATIONS.md)
+➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [HARD_CITATIONS.md](./Hard_Citations.md)
  
 ---
 
