@@ -50,6 +50,7 @@ The chat history with the RAG system is stored during runtime within the Flask U
  
 Every factual statement in an answer has to point to a source that was actually retrieved. The citations are not just requested in the prompt: they are **checked and enforced by code** after generation, so a claim cannot reach the user without a valid source behind it.
  
+---
 
 ### Why "hard"?
  
@@ -94,6 +95,9 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 ---
 
 ## RAG Evaluation
+
+
+---
 
 
 ### Question Dataset
