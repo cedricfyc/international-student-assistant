@@ -91,6 +91,14 @@ Hard citations therefore separate the two roles: **the model is responsible for 
  
 ➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [Hard_Citations.md](./Hard_Citations.md)
  
+---
+
+### Retrieval, SPLADE, Re-ranking and API
+
+Retrieval combines BM25, dense search and SPLADE (learned weighted words with expansion), 20 candidates each.
+Reciprocal Rank Fusion (RRF) merges the three rankings; Qwen3-Reranker-0.6B re-scores the best 20 and keeps the top k (3–5).
+The answer is served through `POST /ask` (question + `top_k`) and a chat UI with clickable citations, refusals and history.
+Details: [SPLADE, Re-ranking, API and UI](SPLADE_RERANKER_API.md)
 
 ---
 
