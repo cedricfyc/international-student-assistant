@@ -95,90 +95,48 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 
 ## Refusal System
 
-Before an answer is generated, the assistant decides whether the retrieved documents can answer the question at all. If not, it returns *"I don't have enough information to answer that."* and the generator is not called. The decision is a **calibrated probability** with a known error rate, not a fixed rule.
+Before an answer is generated, the assistant decides whether the retrieved documents can answer the question at all. If not, it returns *"I don't have enough information to answer that."* and the generator is not called.
 
 ---
 
 ### Why not a fixed threshold?
 
-Many unanswerable questions ask about the user's own situation, but use the same words as the documents:
+Many unanswerable questions ask about the user's own situation, but use the same words as the documents, e.g. *"How much money is currently available in my blocked account?"*. The guides explain blocked accounts, not this user's balance.
 
-| Unanswerable question | Problem |
-|---|---|
-| *"How much money is currently available in my blocked account?"* | The guides explain blocked accounts, not this user's balance |
-| *"What diagnosis did my doctor enter in my medical record last week?"* | Private record, but retrieval still finds health-insurance passages |
-
-A rule like `if bm25_score <= 25: refuse` therefore fails: a raw score depends on the question itself (long questions with rare words score high whether or not an answer exists). On the 100 labelled questions the raw top-1 BM25 score separates answerable from unanswerable questions **at chance level (ROC-AUC 0.51)**. The system therefore **turns scores into normalised features and learns the cut-off from labelled questions**.
+A rule like `if bm25_score <= 25: refuse` therefore fails: on the 100 labelled questions, the raw BM25 score separates answerable from unanswerable questions **at chance level (ROC-AUC 0.51)**. The cut-off is therefore **learned from labelled questions**.
 
 ---
 
 ### How It Works
 
 1. **Retrieve** the chunks for the question.
-2. **Compute features** with one of the methods:
-
-| Method | What it measures | Features |
-|---|---|---|
-| `bm25` | Lexical match | `norm_top1`: top-1 score ÷ highest score the query could reach · `coverage_top1`, `coverage_topk`: IDF-weighted share of the query's words found in the top chunks · `relative_gap`: drop from rank 1 to rank 5 · `log_top1` |
-| `dense` | Semantic similarity (Qwen3-Embedding-0.6B) | `top1`, `mean_topk`: best and mean cosine similarity · `gap_1_5`: drop from rank 1 to rank 5 · `z_top1`: how far the best chunk stands out from the whole corpus |
-| `llm_judge` | Whether the passages answer the question | Qwen3.5-4B reads question + chunks and is asked *"Do the SOURCES contain the answer? YES or NO"*; `p_yes` is read from the logits of the next token instead of generating text |
-| self-refusal | Baseline | The generator's own refusal from the system prompt, detected in the answer |
-
-3. **Estimate P(unanswerable)**: a logistic regression (standardised features, balanced class weights) per method.
-4. **Learn the cut-off** on [dataset_100.json](./testing/Test%20Datasets/dataset_100.json) (80 answerable, 20 unanswerable):
-   - 5-fold cross-validation, so each question is scored by a model that did not see it;
-   - the cut-off with the best balanced accuracy, refusing **at most 10 %** of the answerable questions (refusing a good question is treated as the more costly error);
-   - the model and cut-off are saved in `data/refusal_<method>.json`.
-5. **Refuse or answer**: if P(unanswerable) ≥ cut-off the assistant refuses before generation; otherwise the answer is generated as usual.
+2. **Score** them with one of three methods:
+   - `bm25`: how well the words of the question match the chunks
+   - `dense`: how similar the meaning of the question and the chunks is
+   - `llm_judge`: the model reads question + chunks and gives the probability that the chunks contain the answer
+3. **Estimate P(unanswerable)** with a logistic regression per method.
+4. **Learn the cut-off** on [dataset_100.json](./testing/Test%20Datasets/dataset_100.json) (80 answerable, 20 unanswerable) with 5-fold cross-validation, refusing **at most 10 %** of the answerable questions.
+5. **Refuse or answer**: above the cut-off the assistant refuses before generation.
 
 ---
 
 ### Refusal Results
 
-Cross-validated on the 100 questions:
+| Method | ROC-AUC | Unanswerable refused | Answerable wrongly refused |
+|---|---|---|---|
+| Raw BM25 score (fixed threshold) | 0.51 | – | – |
+| `bm25` | 0.60 | 30 % | 10.0 % |
+| `dense` | 0.62 | 25 % | 8.8 % |
+| `llm_judge` | **0.99** | **95 %** | **1.3 %** |
 
-| Method | ROC-AUC | Cut-off | Unanswerable refused | Answerable wrongly refused |
-|---|---|---|---|---|
-| Raw BM25 score (fixed threshold) | 0.51 | – | – | – |
-| `bm25` | 0.60 | 0.664 | 30 % | 10.0 % |
-| `dense` | 0.62 | 0.724 | 25 % | 8.8 % |
-| `llm_judge` | **0.99** | 0.807 | **95 %** | **1.3 %** |
-
-**Key finding:** BM25 and dense measure how well the documents *match* a question, not whether they *answer* it. Personal questions are on-topic, so they receive normal scores. The LLM judge reads question and passages together and recognises that a personal fact is asked for.
+**Key finding:** BM25 and dense measure how well the documents *match* a question, not whether they *answer* it. The LLM judge recognises that a personal fact is asked for.
 
 | Question | `bm25` | `dense` | `llm_judge` |
 |---|---|---|---|
-| *What is uni-assist?* (answerable) | 0.05 answer | 0.45 answer | 0.00 answer |
-| *How much money is in my blocked account?* (unanswerable) | 0.40 answer ✗ | 0.05 answer ✗ | 0.87 **refuse** |
-| *What diagnosis did my doctor enter last week?* (unanswerable) | 0.67 **refuse** | 0.77 **refuse** | 0.87 **refuse** |
+| *What is uni-assist?* (answerable) | answer | answer | answer |
+| *How much money is in my blocked account?* (unanswerable) | answer ✗ | answer ✗ | **refuse** |
 
-Values are P(unanswerable); ✗ = wrong decision.
-
----
-
-### Code
-
-| File | Main parts |
-|---|---|
-| [`rag/refusal.py`](./rag/refusal.py) | `bm25_features()`, `dense_features()`, `LLMJudge.p_answerable()`, `ScoreRefuser` (logistic regression + cut-off), `choose_threshold()`, `is_self_refusal()`, `RefusalSystem` |
-| [`rag/calibrate_refusal.py`](./rag/calibrate_refusal.py) | Features for the 100 questions → cross-validation → cut-off → `data/refusal_<method>.json` |
-| [`rag/refusal_pipeline.py`](./rag/refusal_pipeline.py) | `RefusalRAGPipeline`: the RAG pipeline with the refusal check switched on |
-| [`rag/check_refusal.py`](./rag/check_refusal.py) | Tests of all methods without a GPU |
-| [`rag/Notebooks/refusal_system.ipynb`](./rag/Notebooks/refusal_system.ipynb) | All methods in one Colab notebook with a comparison table |
-
-```bash
-python calibrate_refusal.py --method llm_judge --force   # learn the cut-off (bm25 | dense | llm_judge)
-python refusal_pipeline.py --refusal llm_judge "How much money is in my blocked account?"
-```
-
-```python
-rag = RefusalRAGPipeline(refusal_method="llm_judge")
-thinking, result = rag.answer_question("What diagnosis did my doctor enter last week?")
-result.refused            # True, refused before generation
-rag.last_refusal          # P(unanswerable), cut-off and features of the decision
-```
-
-**Full explanation** (method details, calibration procedure, results per question type, worked example, configuration and limitations): [Refusal_System.md](./rag/Refusal_System.md)
+**Full explanation** (features, calibration, results per question type, code and limitations): [Refusal_System.md](./rag/Refusal_System.md)
 
 ---
 
