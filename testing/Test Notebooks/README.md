@@ -5,3 +5,6 @@
 - **rag_evaluation.db**: sqlite database to store responses to 100 questions with metadata
 - **judge_evaluation.db**: sqlite database to store LLM judge's response to the 100 responses, given ground truth, fetched context and metadata
 - **merged_evaluation.db**: merged database of evaluation and judge metrics
+- **rag_evaluation_bm25_only.db**: same as previous but for only BM25
+- **judge_evaluation_bm25_only.db**: same as previous but for only BM25
+- **merged_evaluation_bm25_only.db**: same as previous but for only BM25
