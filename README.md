@@ -87,6 +87,68 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 ---
  
 ➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [Hard_Citations.md](./Hard_Citations.md)
+
+---
+
+## Refusal System
+
+Before an answer is generated, the assistant decides whether the retrieved documents can answer the question at all. If not, it returns *"I don't have enough information to answer that."* and the generator is not called. The check sits **between retrieval and generation**, so an unsupported answer is never produced.
+
+---
+
+### Why not a fixed threshold?
+
+Many unanswerable questions ask about the user's own situation, but use the same words as the documents:
+
+| Unanswerable question | Problem |
+|---|---|
+| *"How much money is currently available in my blocked account?"* | The guides explain blocked accounts, not this user's balance |
+| *"What diagnosis did my doctor enter in my medical record last week?"* | Private record, but retrieval still finds health-insurance passages |
+
+A rule like `if bm25_score <= 25: refuse` fails: raw scores depend on the question (long questions with rare words score high whether or not an answer exists), and personal questions match the documents well. On the 100 labelled questions, the raw BM25 score separates answerable from unanswerable questions **at chance level (ROC-AUC 0.51)**. The decision therefore has to be **learned from labelled questions**.
+
+---
+
+### The Three Methods
+
+| Method | How it works | Signals used |
+|---|---|---|
+| `bm25`: **word match** | Scores chunks by the query words they contain, rare words weighted more | Best score **relative to the highest score the question could reach**, share of the question's rare words found |
+| `dense`: **meaning match** | Qwen3-Embedding-0.6B compares the meaning of question and chunks (cosine similarity) | Best and mean similarity, how far the best chunk **stands out from the corpus** |
+| `llm_judge`: **reading** | Qwen3.5-4B reads question + chunks and is asked whether they contain the answer (YES / NO) | `p_yes`, read from the model's **logits** instead of generated text |
+
+---
+
+### Learning the Decision
+
+1. **Combine the signals into P(unanswerable)** with a logistic regression per method (simple, so it does not overfit 100 questions).
+2. **Evaluate honestly** with 5-fold cross-validation on [dataset_100.json](./testing/Test%20Datasets/dataset_100.json) (80 answerable, 20 unanswerable): every question is scored by a model that never saw it.
+3. **Choose the cut-off** that refuses the most unanswerable questions while refusing **at most 10 % of the answerable ones**, since a wrong refusal hides information that exists.
+4. **Refuse or answer**: if P(unanswerable) ≥ cut-off, refuse before generation; otherwise answer with hard citations as usual.
+
+---
+
+### Refusal Results
+
+| Method | ROC-AUC | Unanswerable refused | Answerable wrongly refused |
+|---|---|---|---|
+| Raw BM25 score (fixed threshold) | 0.51 | – | – |
+| `bm25` | 0.60 | 30 % | 10.0 % |
+| `dense` | 0.62 | 25 % | 8.8 % |
+| `llm_judge` | **0.99** | **95 %** | **1.3 %** |
+
+*ROC-AUC: 0.5 = chance, 1.0 = perfect separation. Cross-validated on 100 questions.*
+
+**Key finding: similarity is not answerability.** BM25 and dense measure how well the documents *match* a question, and personal questions match well. The LLM judge *reads* question and passages together and recognises that a personal fact is asked for.
+
+| Question | `bm25` | `dense` | `llm_judge` |
+|---|---|---|---|
+| *What is uni-assist?* (answerable) | answer | answer | answer |
+| *How much money is in my blocked account?* (unanswerable) | answer ✗ | answer ✗ | **refuse** |
+
+**Full explanation** (all features, calibration procedure, results per question type, worked example, code locations and limitations): [Refusal_System.md](./rag/Refusal_System.md)
+
+---
  
 ## Retrieval, Re-ranking, API and UI
 
