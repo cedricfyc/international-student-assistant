@@ -98,7 +98,7 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 
 The 100-question evaluation demonstrates that the hybrid retrieval (BM25 + dense search + Reciprocal Rank Fusion (RRF)) outperforms BM25-only retrieval across answer quality and overall success rate. Hybrid retrieval increases the success rate from **79% to 88% (+9 percentage points)** and improves the mean evaluation score from **3.94 to 4.20 (+0.26)**. Improvements occur across all five response metrics, with correctness increasing by 0.31, consistency by 0.35, and relevance by 0.27. This suggests that combining lexical and semantic retrieval helps retrieve more relevant context, improving factual accuracy and response quality. The main trade-off is inference time: hybrid retrieval takes longer across every question category, with long-context questions increasing from 26.0 to 33.1 seconds and simple factual questions from 16.4 to 22.3 seconds.
 
-The judge LLM was set to a low temperature (0.1) and allowed to provide a verdict according to the metrics of correctness, coverage, consistency, groundedness and relevance of the response, given the question and fetched context. More information can be found in the [main evaluation](./testing/evaluation.md)
+The judge LLM was set to a low temperature (0.1) and allowed to provide a verdict according to the metrics of correctness, coverage, consistency, groundedness and relevance of the response, given the question and fetched context. More information can be found in the [main evaluation](./testing/evaluation.md) and [judge script](./testing/Test%20Notebooks/llm_judge_for_rag_evaluation.ipynb).
 
 | **Evaluation Metric** | **BM25 Only** | **BM25 + Dense + RRF** | **Difference** |
 |---|---:|---:|---:|
