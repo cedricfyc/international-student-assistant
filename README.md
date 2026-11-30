@@ -69,13 +69,6 @@ Every factual statement in an answer has to point to a source that was actually 
 ### Why "hard"?
  
 Asking a model to cite in the prompt alone gives *soft* citations: the output is trusted as it is. A small model like Qwen3.5-4B regularly breaks such instructions:
- 
-| Typical failure | Example |
-|---|---|
-| A claim with no citation | *"Tenants can always object."* |
-| A citation to a source that was never retrieved | *"... in writing [7]."* when only 6 sources exist |
-| Inconsistent citation formats | `[CONTEXT 2]`, `(Source 2)`, `[2, 3]`, `[2-3]` |
- 
 Hard citations therefore separate the two roles: **the model is responsible for citing, the code decides whether the citations count.**
  
 
@@ -92,20 +85,10 @@ Hard citations therefore separate the two roles: **the model is responsible for 
 6. **Renumber and attach**: the cited sources are renumbered `[1]..[m]` in order of use and returned with the answer, each with document, section, pages, URL and a short excerpt. In the chat UI every `[n]` links to its source.
 
 ---
-
-### Hard Citation Example
- 
-| | |
-|---|---|
-| **Model's first answer** | *Eigenbedarf requires a legitimate interest [CONTEXT 2]. Tenants can always object. Notice must be written [7].* |
-| **Check** | `[CONTEXT 2]` → `[2]`; `[7]` does not exist; *"Tenants can always object."* has no citation → **retry** |
-| **Rewrite** | The model fixes the notice citation to `[4]` but keeps the uncited claim |
-| **Enforce + Reranking** | The uncited claim is removed; sources 2 and 4 become `[1]` and `[2]` |
-| **Shown to the user** | *Eigenbedarf requires a legitimate interest [1]. Notice must be written [2].* + list of the two sources |
  
 ➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [Hard_Citations.md](./Hard_Citations.md)
  
-### Retrieval, Re-ranking, API and UI
+## Retrieval, Re-ranking, API and UI
 
 - **Retrieval:** three searches each return 20 candidate passages:
   - **BM25:** matches exact keywords
