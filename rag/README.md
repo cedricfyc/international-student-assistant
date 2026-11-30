@@ -1,7 +1,5 @@
 # RAG with Citations
 
-The overall task consists in creating...
-
 ## Task Description
 
 **Technique**: Chunking, embeddings, vector store, generation that cites the retrieved passage and refuses when nothing relevant is found; a BM25 baseline for comparison.
@@ -11,16 +9,6 @@ The overall task consists in creating...
 **Examples**: A Telegram bot for a hobby community's rulebook (board-game, climbing gym, sailing club); a chat over one municipality's public council minutes; a web app answering questions about a hiking region's trail guides.
 
 **Ships**: POST /ask returning answer plus citations over a public corpus; the question set in the repo.
-
-
----
-
-
-## Ideas for RAG with citations
-- [Architecture Explained](https://chatgpt.com/share/6af25e24-7a1c-83ed-8d8f-a6b84c130f9a)
-- [Student Assistant Topic Explained](https://chatgpt.com/share/6aecf7b2-9b60-83ed-b447-074c26fce784)
-- [Claude Coding Prompt](https://claude.ai/share/3eff6ba1-cc04-4eed-8a1e-a5cb6fb0b149)
-- Consult [this Google Doc for ideas](https://docs.google.com/document/d/16--8Z7NYCgoXtqeZQsS3nFFvpoXB7jC_g4C89cRvQqo/edit?usp=sharing)
 
 ---
 
@@ -34,7 +22,6 @@ The overall task consists in creating...
     - Reciprocal Rank Fusion (k = 60) to merge the searches
 - **Re-ranker**: Qwen3-Reranker-0.6B, optional; scores the best 20 candidates and keeps the top k (3, 4 or 5)
 - **Generator**: Qwen3.5-4B, answering only from the numbered passages, with hard citations [n]
-
 
 ---
 
@@ -225,7 +212,7 @@ Nothing changed → nothing to redo.
 - `Code/`: the Python modules (`pipeline.py`, `retrieval.py`, `generation.py`, `citations.py`,
   `refusal.py`, `api.py`, …), the chat page `ui/`, and the team's `Notebooks/` and `Test Scripts/`
 - `data/`: database, BM25 index, question sets, refusal calibrations
-- `RAG Documents/`: the 78 source PDFs (only needed to rebuild the database)
+- `RAG Documents/`: the 76 source PDFs (only needed to rebuild the database)
 - `run_rag_colab.ipynb`: Colab launcher (no logic)
 
 ---
