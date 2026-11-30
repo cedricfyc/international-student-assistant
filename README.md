@@ -105,6 +105,20 @@ Hard citations therefore separate the two roles: **the model is responsible for 
  
 ➡️ **Full explanation** (every step in detail, claim rules, output format, worked example, configuration, code locations and limitations): [Hard_Citations.md](./Hard_Citations.md)
  
+### Retrieval, Re-ranking, API and UI
+
+- **Retrieval:** three searches each return 20 candidate passages:
+  - **BM25:** matches exact keywords
+  - **Dense:** matches meaning through embeddings, even with different words
+  - **[SPLADE](https://huggingface.co/naver/splade-v3):** gives weighted keywords and adds related words (*Kaution* → *deposit*)
+
+  RRF (Reciprocal Rank Fusion) merges the three lists, so passages ranked well in several searches come first.
+- **Re-ranking:** Qwen3-Reranker-0.6B reads the question together with each of the best 20 passages and scores how likely it answers the question (0–1). Only the top k (3, 4 or 5) go to the answer model.
+- **API:** a Flask server. `POST /ask` takes the question and `top_k` and returns the answer, its citations, the retrieved sources and the refusal decision as JSON.
+- **UI:** a chat page in the browser. It shows answers with clickable citations, refusals for out-of-scope questions, a history of past chats, and a switch for 3, 4 or 5 sources.
+
+Details: [SPLADE, Re-ranking, API and UI](./rag/SPLADE_RERANKER_API.md)
+
 
 ---
 
