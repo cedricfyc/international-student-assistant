@@ -119,14 +119,7 @@ A rule like `if bm25_score <= 25: refuse` fails: raw scores depend on the questi
 
 ---
 
-### Learning the Decision
 
-1. **Combine the signals into P(unanswerable)** with a logistic regression per method (simple, so it does not overfit 100 questions).
-2. **Evaluate honestly** with 5-fold cross-validation on [dataset_100.json](./testing/Test%20Datasets/dataset_100.json) (80 answerable, 20 unanswerable): every question is scored by a model that never saw it.
-3. **Choose the cut-off** that refuses the most unanswerable questions while refusing **at most 10 % of the answerable ones**, since a wrong refusal hides information that exists.
-4. **Refuse or answer**: if P(unanswerable) ≥ cut-off, refuse before generation; otherwise answer with hard citations as usual.
-
----
 
 ### Refusal Results
 
