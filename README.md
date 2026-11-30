@@ -46,6 +46,20 @@ The chat history with the RAG system is stored during runtime within the Flask U
 ---
 
 
+## Data Collection
+
+The 76 PDF files were collected from a variety of sources, which can be found in the database of the repository at [the raw documentation section](./data/raw%20documentation/). The scanning of the native PDFs and the page printed to PDF from the internet was performed using the Python library [Docling](https://docling.ai/).
+
+The concerned areas are:
+- Starting studies
+- General (i.e. study guides, Deutsches Studentenwerk articles, etc.)
+- Rent and moving
+- Healthcare
+- Working
+
+---
+
+
 ## Hard Citations
  
 Every factual statement in an answer has to point to a source that was actually retrieved. The citations are not just requested in the prompt: they are **checked and enforced by code** after generation, so a claim cannot reach the user without a valid source behind it.
